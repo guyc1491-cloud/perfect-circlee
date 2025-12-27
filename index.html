@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Perfect Circle</title>
+<style>
+body {
+  margin:0;
+  background:black;
+  color:white;
+  font-family:Arial;
+  overflow:hidden;
+  text-align:center;
+}
+#title {
+  position:absolute;
+  top:20px;
+  width:100%;
+  font-size:28px;
+}
+#btn {
+  position:absolute;
+  bottom:40px;
+  left:50%;
+  transform:translateX(-50%);
+  background:white;
+  color:black;
+  padding:20px 50px;
+  border-radius:50%;
+  border:none;
+  font-size:22px;
+}
+canvas{display:block;}
+</style>
+</head>
+<body>
+
+<div id="title">Draw a PERFECT CIRCLE</div>
+<button id="btn">GO</button>
+<canvas id="c"></canvas>
+
+<script>
+const canvas = document.getElementById("c");
+const ctx = canvas.getContext("2d");
+canvas.width=innerWidth;
+canvas.height=innerHeight;
+
+let draw=false, pts=[];
+
+document.getElementById("btn").onclick=()=>{
+ pts=[];
+ document.getElementById("title").innerText="DRAW NOW";
+};
+
+canvas.onmousedown=()=>draw=true;
+canvas.onmouseup=()=>{draw=false;score()};
+canvas.ontouchstart=()=>draw=true;
+canvas.ontouchend=()=>{draw=false;score()};
+
+canvas.onmousemove=e=>draw && pts.push({x:e.clientX,y:e.clientY});
+canvas.ontouchmove=e=>{
+ let t=e.touches[0];
+ draw && pts.push({x:t.clientX,y:t.clientY});
+};
+
+function loop(){
+ ctx.clearRect(0,0,canvas.width,canvas.height);
+ ctx.strokeStyle="lime";
+ ctx.lineWidth=4;
+ ctx.beginPath();
+ pts.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));
+ ctx.stroke();
+ requestAnimationFrame(loop);
+}
+loop();
+
+function score(){
+ if(pts.length<10) return;
+ let cx=0,cy=0;
+ pts.forEach(p=>{cx+=p.x;cy+=p.y});
+ cx/=pts.length;cy/=pts.length;
+ let r=pts.map(p=>Math.hypot(p.x-cx,p.y-cy));
+ let avg=r.reduce((a,b)=>a+b)/r.length;
+ let err=r.reduce((a,b)=>a+Math.abs(b-avg),0)/r.length;
+ let s=Math.max(0,100-err/2).toFixed(2);
+ document.getElementById("title").innerText="Accuracy: "+s+"%";
+}
+</script>
+
+</body>
+</html>
